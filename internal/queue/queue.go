@@ -554,7 +554,7 @@ func (q *Queue) alertOffline(ctx context.Context, why string) {
 }
 
 func (q *Queue) alertFlip(ctx context.Context, j store.Job) {
-	q.desktop("Flip needed: "+j.FileName, "The fronts are printed. Put the stack back in the tray, then press Continue on the Requests page.")
+	q.desktop("Flip needed: "+j.FileName, "The fronts are printed. Turn the stack over without reordering it, put it back in the tray, then press Continue on the Requests page.")
 	q.send(ctx, q.message("flip", map[string]string{"file": j.FileName}),
 		[]notify.Button{{Text: "🔄 Continue", Data: q.action("c", j.ID), URL: q.link("/admin")}, {Text: "✖️ Cancel", Data: q.action("x", j.ID)}},
 	)

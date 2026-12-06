@@ -113,11 +113,18 @@ func TestSplitDuplexSheets(t *testing.T) {
 		reverse      bool
 		fronts, back []int
 	}{
-		{[]int{1, 2, 3, 4, 5}, 1, false, []int{1, 3, 5}, []int{2, 4}},
-		{[]int{1, 2, 3, 4, 5}, 1, true, []int{1, 3, 5}, []int{4, 2}},
+		// An odd sheet count: the last front gets a blank back so no sheet
+		// of the reinserted stack shifts by one.
+		{[]int{1, 2, 3, 4, 5}, 1, false, []int{1, 3, 5}, []int{2, 4, 0}},
+		{[]int{1, 2, 3, 4, 5}, 1, true, []int{1, 3, 5}, []int{0, 4, 2}},
+		{[]int{1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11}, 1, false, []int{1, 3, 5, 7, 9, 11}, []int{2, 4, 6, 8, 10, 0}},
+		{[]int{1, 2, 3, 4}, 1, false, []int{1, 3}, []int{2, 4}},
 		{[]int{1, 2, 3, 4, 5, 6, 7, 8}, 2, false, []int{1, 2, 5, 6}, []int{3, 4, 7, 8}},
 		// The short last sheet is padded so reversing keeps pairs together.
 		{[]int{1, 2, 3, 4, 5, 6, 7}, 2, true, []int{1, 2, 5, 6}, []int{7, 0, 3, 4}},
+		{[]int{1, 2, 3, 4, 5, 6, 7}, 2, false, []int{1, 2, 5, 6}, []int{3, 4, 7}},
+		{[]int{1, 2, 3, 4, 5}, 2, false, []int{1, 2, 5}, []int{3, 4, 0}},
+		{[]int{1, 2, 3, 4, 5}, 2, true, []int{1, 2, 5}, []int{0, 0, 3, 4}},
 	}
 	for _, tc := range tests {
 		f, b := SplitDuplexSheets(tc.pages, tc.per, tc.reverse)
@@ -357,5 +364,16 @@ func TestLayoutBindingMargin(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+// The blank back a manual flip adds for an odd sheet count is still a sheet,
+// so the printer feeds the last front instead of shifting every back by one.
+func TestLayoutKeepsBlankBack(t *testing.T) {
+	_, backs := SplitDuplexSheets([]int{1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11}, 1, false)
+	size := func(int) (float64, float64) { return 8.5, 11 }
+	sheets := Layout(backs, size, 8, 11, Options{Paper: "A4"})
+	if len(sheets) != 6 || len(sheets[5]) != 0 {
+		t.Fatalf("got %d sheets (last has %d pages), want 6 with an empty last", len(sheets), len(sheets[len(sheets)-1]))
 	}
 }

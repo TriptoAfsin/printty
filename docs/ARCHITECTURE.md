@@ -98,7 +98,7 @@ For printers without a duplex unit (the G1010):
 1. Print the odd pages (1, 3, 5, …).
 2. Job goes to `awaiting_flip`; the admin is notified: "Flip the stack and put it back in the tray, then tap Continue."
 3. Print the even pages. The order and rotation needed for the reinsert depend on the printer's paper path, so they are a per-printer setting, set once with a two-page calibration print in Settings.
-4. Odd page count: the last back side is skipped.
+4. Odd sheet count: the last front gets a blank back, so every sheet of the reinserted stack feeds and none shifts by one (printers and drivers that feed the stack last sheet first, like Canon's, would otherwise put page 2 on the back of the last page). Backs print in page order by default; "Print backs last page first" is for printers that need the reverse.
 
 ### Windows (`printer_windows.go`)
 

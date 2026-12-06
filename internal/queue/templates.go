@@ -24,7 +24,7 @@ var Templates = []Template{
 	{Key: "offline", Label: "Printer is off", Fields: []string{"reason", "waiting", "link"},
 		Default: "⚠️ The printer seems to be off.\n{reason}\n⏳ {waiting} waiting. Please switch it on."},
 	{Key: "flip", Label: "Flip the paper (manual two-sided)", Fields: []string{"file", "link"},
-		Default: "🔄 Flip needed: {file}\nThe front sides are printed. Put the stack back in the tray as calibrated, then continue."},
+		Default: "🔄 Flip needed: {file}\nThe front sides are printed. Turn the stack over without reordering it, tops of the pages in first, put it back in the tray, then continue."},
 }
 
 // DefaultTemplate returns the built-in text for key.

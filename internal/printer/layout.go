@@ -410,6 +410,11 @@ func Sheets(pages int, o Options) int {
 // are the odd sheets, backs the even ones. With several pages per sheet each
 // sheet keeps its pages together; a short last sheet is padded with 0 (empty
 // slots) so reversing the backs doesn't regroup them.
+//
+// With an odd number of sheets the last front has no back. The backs then get
+// an empty sheet in its place, so every sheet of the reinserted stack is fed
+// and none shifts by one: when the printer (or its driver, like Canon's) feeds
+// the stack last sheet first, that sheet must take a blank, not page 2's back.
 func SplitDuplexSheets(pages []int, perSheet int, reverseBacks bool) (fronts, backs []int) {
 	if perSheet < 1 {
 		perSheet = 1
@@ -428,6 +433,9 @@ func SplitDuplexSheets(pages []int, perSheet int, reverseBacks bool) (fronts, ba
 			bg = append(bg, g)
 		}
 	}
+	if len(bg) > 0 && len(bg) < len(fg) {
+		bg = append(bg, make([]int, perSheet))
+	}
 	if reverseBacks {
 		for i, j := 0, len(bg)-1; i < j; i, j = i+1, j-1 {
 			bg[i], bg[j] = bg[j], bg[i]
@@ -438,8 +446,10 @@ func SplitDuplexSheets(pages []int, perSheet int, reverseBacks bool) (fronts, ba
 		for _, g := range gs {
 			out = append(out, g...)
 		}
-		// Trailing empty slots aren't needed.
-		for len(out) > 0 && out[len(out)-1] == 0 {
+		// Trailing empty slots aren't needed, but an empty last sheet is:
+		// keep its first slot so the sheet still feeds.
+		lastStart := len(out) - perSheet
+		for len(out) > 0 && len(out) > lastStart+1 && out[len(out)-1] == 0 {
 			out = out[:len(out)-1]
 		}
 		return out

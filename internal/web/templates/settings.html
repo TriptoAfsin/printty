@@ -13,7 +13,7 @@
           </select>
         </label>
         <div class="switchrow"><div><div class="fname">Automatic two-sided</div><div class="small muted">Only if the printer has a duplex unit. The Canon G1010 doesn't.</div></div><label class="switch"><input type="checkbox" name="autoDuplex" {{if .Data.Settings.AutoDuplex}}checked{{end}} aria-label="Automatic two-sided"><span></span></label></div>
-        <div class="switchrow"><div><div class="fname">Print backs last page first</div><div class="small muted">For manual flips. Turn off if the backs come out in the wrong order.</div></div><label class="switch"><input type="checkbox" name="flipReverse" {{if .Data.Settings.FlipReverse}}checked{{end}} aria-label="Print backs last page first"><span></span></label></div>
+        <div class="switchrow"><div><div class="fname">Print backs last page first</div><div class="small muted">For manual flips. Leave off for the Canon G1010 and most inkjets; turn on only if the backs come out in reverse order.</div></div><label class="switch"><input type="checkbox" name="flipReverse" {{if .Data.Settings.FlipReverse}}checked{{end}} aria-label="Print backs last page first"><span></span></label></div>
         {{if .Data.LayoutChoice}}
         <div class="field"><span class="label">Who lays out the pages</span>
           <div class="seg" role="radiogroup" aria-label="Who lays out the pages">

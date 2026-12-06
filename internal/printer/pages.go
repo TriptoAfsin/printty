@@ -53,8 +53,7 @@ func ParsePages(spec string, n int) ([]int, error) {
 }
 
 // SplitDuplex splits pages for a manual flip: fronts are the odd positions,
-// backs the even positions. reverseBacks prints the backs last-to-first, which
-// is right when the printed stack comes out face up and is reinserted as is.
+// backs the even positions. reverseBacks prints the backs last-to-first.
 func SplitDuplex(pages []int, reverseBacks bool) (fronts, backs []int) {
 	for i, p := range pages {
 		if i%2 == 0 {

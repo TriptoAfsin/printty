@@ -6,7 +6,7 @@
       {{range .Data.Active}}{{if eq .State "awaiting_flip"}}
       <section class="card flip stack" role="alert">
         <span class="fname">Flip needed: {{.FileName}}</span>
-        <span>The fronts are printed. Put the stack back in the tray{{if $.Data.Settings.FlipReverse}} without reordering it{{end}}, then continue.</span>
+        <span>The fronts are printed. Turn the stack over without reordering it, tops of the pages in first, put it back in the tray, then continue.</span>
         <div class="acts">
           <form class="inline" method="post" action="/admin/jobs/{{.ID}}/continue"><button class="btn primary" type="submit">Continue</button></form>
           <form class="inline" method="post" action="/admin/jobs/{{.ID}}/cancel" data-confirm="Cancel this print?" data-confirm-detail="{{.FileName}} won't print. The person who sent it sees it as canceled." data-confirm-ok="Cancel print"><button class="btn ghost" type="submit">Cancel job</button></form>

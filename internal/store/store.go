@@ -115,7 +115,11 @@ type Settings struct {
 	GuestMaxPages   int    `json:"guestMaxPages"`
 	MaxUploadMB     int    `json:"maxUploadMB"`
 	RequestTTLHours int    `json:"requestTTLHours"`
-	FlipReverse     bool   `json:"flipReverse"`
+	// FlipReverse prints manual-duplex backs last page first. Off by default:
+	// the G1010 (and face-up printers in general) take the turned-over stack
+	// as is. Stored under a new key because the old "flipReverse" defaulted to
+	// on and put the backs in reverse order.
+	FlipReverse bool `json:"reverseBacks"`
 	// SystemLayout (Linux, macOS): let CUPS lay pages out instead of printing
 	// the sheets Printty composes. Off by default.
 	SystemLayout   bool `json:"systemLayout,omitempty"`
@@ -130,7 +134,7 @@ type Settings struct {
 }
 
 func DefaultSettings() Settings {
-	return Settings{GuestPerHour: 3, GuestMaxPages: 20, MaxUploadMB: 50, RequestTTLHours: 24, FlipReverse: true,
+	return Settings{GuestPerHour: 3, GuestMaxPages: 20, MaxUploadMB: 50, RequestTTLHours: 24,
 		NotifyTelegram: true, NotifyIncoming: true, KeepHistoryHours: 72}
 }
 
