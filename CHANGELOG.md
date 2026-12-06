@@ -4,11 +4,14 @@ All notable changes to Printty. Versions follow [Semantic Versioning](https://se
 
 ## [Unreleased]
 
+## [0.7.2] - 2026-12-06
+
 ### Added
 - **Printer compatibility list** ([docs/COMPATIBILITY.md](docs/COMPATIBILITY.md)): which printers should work, how sure we are, and what depends on the driver. A "Printer report" issue template for adding printers to it.
 
 ### Fixed
 - On Windows, **Automatic two-sided** (Settings) printed two-sided jobs one-sided: the driver was always told one-sided. Printers with a duplex unit now print both sides.
+- **Manual two-sided printed the backs in the wrong order** on the Canon G1010: page 1 got no back, page 3 got page 10's, and so on. Backs now print in page order (the driver already feeds the stack last sheet first), and with an odd number of sheets the last page gets a blank back so no back shifts by one. "Print backs last page first" is now off by default, including on existing installs; turn it on only if the backs come out reversed. The flip prompt says how to put the stack back: turn it over without reordering it, tops of the pages in first.
 
 ## [0.7.1] - 2026-11-27
 
