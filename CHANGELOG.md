@@ -4,6 +4,8 @@ All notable changes to Printty. Versions follow [Semantic Versioning](https://se
 
 ## [Unreleased]
 
+## [0.7.3] - 2026-12-07
+
 ### Added
 - **Alerts when a print finishes or fails.** Telegram and the Windows notification say when a job has printed, and when one couldn't print and why. Both are on by default; Settings → Alerts has a switch for each, and Telegram messages has an editable text for each.
 
