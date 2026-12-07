@@ -98,7 +98,8 @@ For printers without a duplex unit (the G1010):
 1. Print the odd pages (1, 3, 5, …).
 2. Job goes to `awaiting_flip`; the admin is notified: "Flip the stack and put it back in the tray, then tap Continue."
 3. Print the even pages. The order and rotation needed for the reinsert depend on the printer's paper path, so they are a per-printer setting, set once with a two-page calibration print in Settings.
-4. Odd sheet count: the last front gets a blank back, so every sheet of the reinserted stack feeds and none shifts by one (printers and drivers that feed the stack last sheet first, like Canon's, would otherwise put page 2 on the back of the last page). Backs print in page order by default; "Print backs last page first" is for printers that need the reverse.
+4. Odd sheet count: the last front gets a blank back, so fronts and backs pair up one to one and no back shifts by one.
+5. Order: the stack is turned over between the passes, so the backs feed in the order the fronts printed. Reversing both passes (or neither) always pairs every back with its front; the setting "Print manual flips last page first" (on by default) only decides how the finished stack comes out. It's right for drivers that print a job last page first, like Canon's: sheet 1 prints first on both passes, and the finished stack, turned over, reads from page 1. The blank back then prints last, so a driver that skips blank pages changes nothing. `TestManualDuplexPaperPath` follows the paper for both kinds of driver.
 
 ### Windows (`printer_windows.go`)
 
@@ -144,7 +145,8 @@ Events that notify the admin:
 | Incoming job from admin/trusted member | "Printing report.pdf for Sam (6 pages). Make sure the printer is on." | none |
 | Printer offline with jobs waiting | "Canon G1010 seems off. 2 jobs waiting." | none |
 | Manual duplex flip | "Flip the stack for report.pdf, then tap Continue." | Continue, Cancel |
-| Job failed | which job, why | none |
+| Job printed (on by default) | "Printed: report.pdf", and for a manual flip "Turn the stack over: page 1 is on top." | none |
+| Job failed (on by default) | which job, why | none |
 
 Channels:
 

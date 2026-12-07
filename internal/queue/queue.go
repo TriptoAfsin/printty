@@ -394,6 +394,7 @@ func (q *Queue) track(ctx context.Context, j store.Job) {
 			q.st.UpdateUser(j.OwnerID, func(u *store.User) { u.LastPrint = time.Now() })
 		}
 		q.removeFile(j)
+		q.alertDone(ctx, j)
 	case printer.SpoolStuck:
 		if j.State != store.JobHeld {
 			q.hold(ctx, j, "The printer seems to be off. It will print when it's back on.")
@@ -428,7 +429,7 @@ func (q *Queue) fail(ctx context.Context, j store.Job, why string) {
 		return true
 	})
 	q.removeFile(j)
-	q.send(ctx, fmt.Sprintf("Printing %s failed.\n%s", j.FileName, why))
+	q.alertFailed(ctx, j, why)
 }
 
 // expire ends requests nobody acted on and drafts nobody finished.
@@ -558,6 +559,30 @@ func (q *Queue) alertFlip(ctx context.Context, j store.Job) {
 	q.send(ctx, q.message("flip", map[string]string{"file": j.FileName}),
 		[]notify.Button{{Text: "🔄 Continue", Data: q.action("c", j.ID), URL: q.link("/admin")}, {Text: "✖️ Cancel", Data: q.action("x", j.ID)}},
 	)
+}
+
+// duplexDoneHint follows a manual two-sided job: the backs print face up, so
+// the finished stack reads from page 1 once it's turned over.
+const duplexDoneHint = "Turn the stack over: page 1 is on top."
+
+func (q *Queue) alertDone(ctx context.Context, j store.Job) {
+	if !q.st.Settings().NotifyDone {
+		return
+	}
+	hint := ""
+	if j.Phase == 2 {
+		hint = duplexDoneHint
+	}
+	q.desktop("Printed: "+j.FileName, strings.TrimSpace(describe(j)+"\n"+hint))
+	q.send(ctx, q.message("done", map[string]string{"who": who(j, q.st), "file": j.FileName, "details": describe(j), "hint": hint}))
+}
+
+func (q *Queue) alertFailed(ctx context.Context, j store.Job, why string) {
+	if !q.st.Settings().NotifyFailed {
+		return
+	}
+	q.desktop("Printing failed: "+j.FileName, why)
+	q.send(ctx, q.message("failed", map[string]string{"who": who(j, q.st), "file": j.FileName, "reason": why}))
 }
 
 // handleCallback runs a Telegram button press.

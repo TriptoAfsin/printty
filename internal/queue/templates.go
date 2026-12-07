@@ -25,6 +25,10 @@ var Templates = []Template{
 		Default: "⚠️ The printer seems to be off.\n{reason}\n⏳ {waiting} waiting. Please switch it on."},
 	{Key: "flip", Label: "Flip the paper (manual two-sided)", Fields: []string{"file", "link"},
 		Default: "🔄 Flip needed: {file}\nThe front sides are printed. Turn the stack over without reordering it, tops of the pages in first, put it back in the tray, then continue."},
+	{Key: "done", Label: "Printed", Fields: []string{"who", "file", "details", "hint", "link"},
+		Default: "✅ Printed: {file}\n👤 {who}\n⚙️ {details}\n📌 {hint}"},
+	{Key: "failed", Label: "Printing failed", Fields: []string{"who", "file", "reason", "link"},
+		Default: "❌ Printing failed: {file}\n👤 {who}\n{reason}"},
 }
 
 // DefaultTemplate returns the built-in text for key.
@@ -78,6 +82,6 @@ func (q *Queue) SampleMessage(key string) string {
 	return q.message(key, map[string]string{
 		"who": "Mina", "file": "Lab report.pdf", "details": "4 pages, black and white, A4",
 		"note": "For class tomorrow", "pages": "4", "reason": "Windows reports the printer offline.",
-		"waiting": "2 jobs",
+		"waiting": "2 jobs", "hint": duplexDoneHint,
 	})
 }

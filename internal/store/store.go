@@ -115,17 +115,20 @@ type Settings struct {
 	GuestMaxPages   int    `json:"guestMaxPages"`
 	MaxUploadMB     int    `json:"maxUploadMB"`
 	RequestTTLHours int    `json:"requestTTLHours"`
-	// FlipReverse prints manual-duplex backs last page first. Off by default:
-	// the G1010 (and face-up printers in general) take the turned-over stack
-	// as is. Stored under a new key because the old "flipReverse" defaulted to
-	// on and put the backs in reverse order.
-	FlipReverse bool `json:"reverseBacks"`
+	// FlipReverse prints both passes of a manual flip last sheet first, for
+	// drivers that print a job last page first (Canon's): the turned-over
+	// finished stack then reads from page 1. Fronts and backs pair up either
+	// way. On by default; a new key because the earlier ones ("flipReverse",
+	// "reverseBacks") reversed only the backs.
+	FlipReverse bool `json:"reversePasses"`
 	// SystemLayout (Linux, macOS): let CUPS lay pages out instead of printing
 	// the sheets Printty composes. Off by default.
 	SystemLayout   bool `json:"systemLayout,omitempty"`
 	AutoDuplex     bool `json:"autoDuplex"` // printer has a duplex unit
 	NotifyTelegram bool `json:"notifyTelegram"`
 	NotifyIncoming bool `json:"notifyIncoming"`
+	NotifyDone     bool `json:"notifyDone"`           // a job finished printing
+	NotifyFailed   bool `json:"notifyFailed"`         // a job couldn't print
 	DesktopOff     bool `json:"desktopOff,omitempty"` // no Windows notifications on this PC
 	Clock12        bool `json:"clock12,omitempty"`
 	// Templates are the owner's Telegram message texts by key; empty = default.
@@ -134,8 +137,8 @@ type Settings struct {
 }
 
 func DefaultSettings() Settings {
-	return Settings{GuestPerHour: 3, GuestMaxPages: 20, MaxUploadMB: 50, RequestTTLHours: 24,
-		NotifyTelegram: true, NotifyIncoming: true, KeepHistoryHours: 72}
+	return Settings{GuestPerHour: 3, GuestMaxPages: 20, MaxUploadMB: 50, RequestTTLHours: 24, FlipReverse: true,
+		NotifyTelegram: true, NotifyIncoming: true, NotifyDone: true, NotifyFailed: true, KeepHistoryHours: 72}
 }
 
 type state struct {

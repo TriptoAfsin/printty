@@ -249,6 +249,8 @@ func (s *Server) postSettings(w http.ResponseWriter, r *http.Request, v viewer) 
 		}
 		x.NotifyTelegram = r.FormValue("notifyTelegram") == "on"
 		x.NotifyIncoming = r.FormValue("notifyIncoming") == "on"
+		x.NotifyDone = r.FormValue("notifyDone") == "on"
+		x.NotifyFailed = r.FormValue("notifyFailed") == "on"
 		x.DesktopOff = r.FormValue("desktop") != "on"
 		x.Clock12 = r.FormValue("clock") == "12"
 	})

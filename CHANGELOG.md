@@ -4,6 +4,12 @@ All notable changes to Printty. Versions follow [Semantic Versioning](https://se
 
 ## [Unreleased]
 
+### Added
+- **Alerts when a print finishes or fails.** Telegram and the Windows notification say when a job has printed, and when one couldn't print and why. Both are on by default; Settings → Alerts has a switch for each, and Telegram messages has an editable text for each.
+
+### Fixed
+- **Manual two-sided: the finished stack is in page order.** The backs matched their fronts, but the stack came out with page 2 facing up on top, so it read neither way round. Both passes now print last page first (the Canon G1010's driver prints a job last page first), and the finished stack, turned over, reads from page 1; the "Printed" alert says so. The setting is now "Print manual flips last page first", on by default and reset on existing installs; the backs match their fronts whichever way it's set.
+
 ## [0.7.2] - 2026-12-06
 
 ### Added

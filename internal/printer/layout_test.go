@@ -3,6 +3,7 @@ package printer
 import (
 	"math"
 	"reflect"
+	"slices"
 	"testing"
 )
 
@@ -116,15 +117,16 @@ func TestSplitDuplexSheets(t *testing.T) {
 		// An odd sheet count: the last front gets a blank back so no sheet
 		// of the reinserted stack shifts by one.
 		{[]int{1, 2, 3, 4, 5}, 1, false, []int{1, 3, 5}, []int{2, 4, 0}},
-		{[]int{1, 2, 3, 4, 5}, 1, true, []int{1, 3, 5}, []int{0, 4, 2}},
+		{[]int{1, 2, 3, 4, 5}, 1, true, []int{5, 3, 1}, []int{0, 4, 2}},
+		{[]int{1, 2, 3, 4, 5, 6, 7}, 1, true, []int{7, 5, 3, 1}, []int{0, 6, 4, 2}},
 		{[]int{1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11}, 1, false, []int{1, 3, 5, 7, 9, 11}, []int{2, 4, 6, 8, 10, 0}},
 		{[]int{1, 2, 3, 4}, 1, false, []int{1, 3}, []int{2, 4}},
 		{[]int{1, 2, 3, 4, 5, 6, 7, 8}, 2, false, []int{1, 2, 5, 6}, []int{3, 4, 7, 8}},
 		// The short last sheet is padded so reversing keeps pairs together.
-		{[]int{1, 2, 3, 4, 5, 6, 7}, 2, true, []int{1, 2, 5, 6}, []int{7, 0, 3, 4}},
+		{[]int{1, 2, 3, 4, 5, 6, 7}, 2, true, []int{5, 6, 1, 2}, []int{7, 0, 3, 4}},
 		{[]int{1, 2, 3, 4, 5, 6, 7}, 2, false, []int{1, 2, 5, 6}, []int{3, 4, 7}},
 		{[]int{1, 2, 3, 4, 5}, 2, false, []int{1, 2, 5}, []int{3, 4, 0}},
-		{[]int{1, 2, 3, 4, 5}, 2, true, []int{1, 2, 5}, []int{0, 0, 3, 4}},
+		{[]int{1, 2, 3, 4, 5}, 2, true, []int{5, 0, 1, 2}, []int{0, 0, 3, 4}},
 	}
 	for _, tc := range tests {
 		f, b := SplitDuplexSheets(tc.pages, tc.per, tc.reverse)
@@ -375,5 +377,54 @@ func TestLayoutKeepsBlankBack(t *testing.T) {
 	sheets := Layout(backs, size, 8, 11, Options{Paper: "A4"})
 	if len(sheets) != 6 || len(sheets[5]) != 0 {
 		t.Fatalf("got %d sheets (last has %d pages), want 6 with an empty last", len(sheets), len(sheets[len(sheets)-1]))
+	}
+}
+
+// TestManualDuplexPaperPath follows the paper: the driver prints a pass in
+// order or last page first, the printer stacks sheets face up, the person
+// turns the stack over and the printer feeds it top first. Whatever the
+// driver does, every front gets its own back; when reverse matches the
+// driver, the turned-over finished stack reads from page 1.
+func TestManualDuplexPaperPath(t *testing.T) {
+	for n := 2; n <= 9; n++ {
+		pages := make([]int, n)
+		for i := range pages {
+			pages[i] = i + 1
+		}
+		for _, driverReverses := range []bool{false, true} {
+			for _, reverse := range []bool{false, true} {
+				fronts, backs := SplitDuplexSheets(pages, 1, reverse)
+				if len(fronts) != len(backs) {
+					t.Fatalf("n=%d reverse=%v: %d fronts, %d backs", n, reverse, len(fronts), len(backs))
+				}
+				phys := func(sent []int) []int {
+					out := slices.Clone(sent)
+					if driverReverses {
+						slices.Reverse(out)
+					}
+					return out
+				}
+				// The first front printed ends at the bottom of the face-up
+				// stack; turned over it's on top, so it feeds first again.
+				feed, onBack := phys(fronts), phys(backs)
+				var read []int // turned-over finished stack, top sheet first
+				for k, f := range feed {
+					want := 0
+					if f < n {
+						want = f + 1
+					}
+					if onBack[k] != want {
+						t.Errorf("n=%d driverReverses=%v reverse=%v: page %d got back %d, want %d", n, driverReverses, reverse, f, onBack[k], want)
+					}
+					read = append(read, f)
+					if onBack[k] > 0 {
+						read = append(read, onBack[k])
+					}
+				}
+				if reverse == driverReverses && !slices.Equal(read, pages) {
+					t.Errorf("n=%d driverReverses=%v reverse=%v: stack reads %v", n, driverReverses, reverse, read)
+				}
+			}
+		}
 	}
 }

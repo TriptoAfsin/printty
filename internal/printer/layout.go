@@ -1,6 +1,9 @@
 package printer
 
-import "math"
+import (
+	"math"
+	"slices"
+)
 
 // The layout engine decides where every page goes on every sheet. It knows
 // nothing about Windows or CUPS: backends call it with the page sizes and the
@@ -409,13 +412,19 @@ func Sheets(pages int, o Options) int {
 // SplitDuplexSheets splits pages for a manual flip, sheet by sheet: fronts
 // are the odd sheets, backs the even ones. With several pages per sheet each
 // sheet keeps its pages together; a short last sheet is padded with 0 (empty
-// slots) so reversing the backs doesn't regroup them.
+// slots) so reversing doesn't regroup them.
 //
 // With an odd number of sheets the last front has no back. The backs then get
-// an empty sheet in its place, so every sheet of the reinserted stack is fed
-// and none shifts by one: when the printer (or its driver, like Canon's) feeds
-// the stack last sheet first, that sheet must take a blank, not page 2's back.
-func SplitDuplexSheets(pages []int, perSheet int, reverseBacks bool) (fronts, backs []int) {
+// an empty sheet in its place, so the fronts and backs pair up one to one and
+// no back shifts by one.
+//
+// reverse sends both passes last sheet first. The stack is turned over between
+// the passes, so the backs feed in the same order the fronts printed: with
+// both passes reversed (or neither) every back lands on its own front. What
+// reverse changes is the finished stack: it's right when the driver prints a
+// job last page first (Canon's does), so sheet 1 prints first on both passes
+// and the turned-over finished stack reads from page 1.
+func SplitDuplexSheets(pages []int, perSheet int, reverse bool) (fronts, backs []int) {
 	if perSheet < 1 {
 		perSheet = 1
 	}
@@ -436,10 +445,9 @@ func SplitDuplexSheets(pages []int, perSheet int, reverseBacks bool) (fronts, ba
 	if len(bg) > 0 && len(bg) < len(fg) {
 		bg = append(bg, make([]int, perSheet))
 	}
-	if reverseBacks {
-		for i, j := 0, len(bg)-1; i < j; i, j = i+1, j-1 {
-			bg[i], bg[j] = bg[j], bg[i]
-		}
+	if reverse {
+		slices.Reverse(fg)
+		slices.Reverse(bg)
 	}
 	flat := func(gs [][]int) []int {
 		var out []int

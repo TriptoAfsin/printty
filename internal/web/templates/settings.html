@@ -13,7 +13,7 @@
           </select>
         </label>
         <div class="switchrow"><div><div class="fname">Automatic two-sided</div><div class="small muted">Only if the printer has a duplex unit. The Canon G1010 doesn't.</div></div><label class="switch"><input type="checkbox" name="autoDuplex" {{if .Data.Settings.AutoDuplex}}checked{{end}} aria-label="Automatic two-sided"><span></span></label></div>
-        <div class="switchrow"><div><div class="fname">Print backs last page first</div><div class="small muted">For manual flips. Leave off for the Canon G1010 and most inkjets; turn on only if the backs come out in reverse order.</div></div><label class="switch"><input type="checkbox" name="flipReverse" {{if .Data.Settings.FlipReverse}}checked{{end}} aria-label="Print backs last page first"><span></span></label></div>
+        <div class="switchrow"><div><div class="fname">Print manual flips last page first</div><div class="small muted">Leave on for the Canon G1010: turned over, the finished stack reads from page 1. Switch it if your finished stack comes out the other way; the backs match their fronts either way.</div></div><label class="switch"><input type="checkbox" name="flipReverse" {{if .Data.Settings.FlipReverse}}checked{{end}} aria-label="Print manual flips last page first"><span></span></label></div>
         {{if .Data.LayoutChoice}}
         <div class="field"><span class="label">Who lays out the pages</span>
           <div class="seg" role="radiogroup" aria-label="Who lays out the pages">
@@ -51,6 +51,8 @@
         <div class="switchrow"><div><div class="fname">Telegram alerts</div><div class="small muted">{{if .Data.Telegram}}Bot connected.{{else}}Not set up: add TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID to printty.env and restart.{{end}}</div></div><label class="switch"><input type="checkbox" name="notifyTelegram" {{if .Data.Settings.NotifyTelegram}}checked{{end}} aria-label="Telegram alerts"><span></span></label></div>
         <div class="switchrow"><div><div class="fname">Notifications on this PC</div><div class="small muted">Windows notifications from the tray icon, next to Telegram. Click one to open Requests.</div></div><label class="switch"><input type="checkbox" name="desktop" {{if not .Data.Settings.DesktopOff}}checked{{end}} aria-label="Notifications on this PC"><span></span></label></div>
         <div class="switchrow"><div><div class="fname">Tell me about every print</div><div class="small muted">Also notify when people who print directly send something, so you can switch the printer on.</div></div><label class="switch"><input type="checkbox" name="notifyIncoming" {{if .Data.Settings.NotifyIncoming}}checked{{end}} aria-label="Tell me about every print"><span></span></label></div>
+        <div class="switchrow"><div><div class="fname">When a print finishes</div><div class="small muted">A message when each job has printed.</div></div><label class="switch"><input type="checkbox" name="notifyDone" {{if .Data.Settings.NotifyDone}}checked{{end}} aria-label="When a print finishes"><span></span></label></div>
+        <div class="switchrow"><div><div class="fname">When a print fails</div><div class="small muted">A message with the reason when a job can't print.</div></div><label class="switch"><input type="checkbox" name="notifyFailed" {{if .Data.Settings.NotifyFailed}}checked{{end}} aria-label="When a print fails"><span></span></label></div>
       </section>
       <section class="card stack" id="messages">
         <h2 class="head">Telegram messages</h2>
