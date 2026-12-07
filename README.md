@@ -158,6 +158,18 @@ PRINTTY_PRINT_TEST=1 go test ./internal/printer/   # real GDI print to "Microsof
 | Next | QR code for the phone link, "printer is back" alert, a `printty.local` name (mDNS), Linux and macOS on real printers, Microsoft Store version, HTTPS setup guide per platform | Planned |
 | Later | Web push, direct IPP, "PC is off" relay, Office files, passkeys, borderless photos | Ideas |
 
+## Why aren't the downloads signed?
+
+Code signing costs money every year: Apple charges $99 a year, and Windows certificates usually cost more. Printty is free, so the downloads on GitHub aren't signed yet. If you'd rather be careful:
+
+Check any download against the SHA-256 checksums published with each release, or build it from source.
+
+Signed downloads on every platform are the plan. [Supporting the project](#support) helps pay for the certificates.
+
+## Support
+
+This project is free and open source. If it saves you time, you can support [Team 21](https://t21.dev) on [Patreon](https://www.patreon.com/triptex). It pays for code signing, app store fees and servers. In Bangladesh? You can support in taka on [SupportKori](https://www.supportkori.com/triptex).
+
 ## License
 
 To be decided.
